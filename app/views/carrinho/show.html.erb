@@ -5,8 +5,10 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-6 bg-white text-[#485057] border border-[#E5E6E7] rounded-2xl mb-8 shadow-sm">
       <h1 class="font-serif text-3xl text-[#485057]">Carrinho de Compras</h1>
       <div class="flex flex-col sm:flex-row gap-3">
-        <%= link_to "Adicionar mais itens", produtos_todos_path ,class: "px-6 py-3 text-center border border-[#B8BDC3] text-[#485057] rounded-full transition hover:bg-[#485057] hover:text-white" %>
-        <%= button_to "Limpar todos os itens", limpar_carrinho_path, method: :delete, class: "px-6 py-3 border border-[#D0D3D6] text-[#748A9C] rounded-full hover:bg-[#485057] hover:text-white transition cursor-pointer" %>
+        <% classe_acao = "flex min-h-12 w-full items-center justify-center rounded-full border px-6 py-3 text-center transition hover:bg-[#485057] hover:text-white sm:w-auto" %>
+        <%= link_to "Adicionar mais itens", produtos_todos_path, class: "#{classe_acao} border-[#B8BDC3] text-[#485057]" %>
+        <%= button_to "Limpar todos os itens", limpar_carrinho_path, method: :delete,
+          form_class: "w-full sm:w-auto", class: "#{classe_acao} cursor-pointer border-[#D0D3D6] text-[#748A9C]" %>
       </div>
     </div>
 
