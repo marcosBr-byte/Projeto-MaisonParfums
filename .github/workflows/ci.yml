@@ -108,6 +108,8 @@ jobs:
 
   system-test:
     runs-on: ubuntu-24.04
+    env:
+      CHROME_FOR_TESTING_VERSION: "157.0.8103.78"
 
     services:
       postgres:
@@ -129,11 +131,23 @@ jobs:
         with:
           bundler-cache: true
 
+      - name: Install Chrome for Testing
+        run: |
+          chrome_test_dir="$RUNNER_TEMP/chrome-for-testing"
+          mkdir -p "$chrome_test_dir"
+          for package in chrome chromedriver; do
+            curl --fail --silent --show-error --location --retry 3 \
+              "https://storage.googleapis.com/chrome-for-testing-public/$CHROME_FOR_TESTING_VERSION/linux64/$package-linux64.zip" \
+              --output "$chrome_test_dir/$package.zip"
+            unzip -q "$chrome_test_dir/$package.zip" -d "$chrome_test_dir"
+          done
+          echo "SE_BROWSER_PATH=$chrome_test_dir/chrome-linux64/chrome" >> "$GITHUB_ENV"
+          echo "SE_CHROMEDRIVER=$chrome_test_dir/chromedriver-linux64/chromedriver" >> "$GITHUB_ENV"
+
       - name: Run System Tests
         env:
           RAILS_ENV: test
           MAISON_PARFUM_DATABASE_PASSWORD: postgres
-          SE_BROWSER_VERSION: "157.0.8103.78"
           # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
           # REDIS_URL: redis://localhost:6379/0
         run: |
