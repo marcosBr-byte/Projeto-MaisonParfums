@@ -1,54 +1,95 @@
 <% content_for :title, "Descubra seu perfume · Maison Parfum" %>
-<section class="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12" data-controller="quiz" data-quiz-revisar-value="<%= params[:revisar] == "1" || @quiz.errors.any? %>">
-  <%= link_to "← Voltar à loja", root_path, class: "text-sm text-[#485057] hover:underline" %>
+<% etapas = {
+  categoria: ["Perfil", "person"],
+  familias: ["Famílias olfativas", "local_florist"],
+  momento: ["Ocasião", "schedule"],
+  intensidade: ["Intensidade", "waves"]
+} %>
+<% icones_opcoes = {
+  categoria: { "masculino" => "male", "feminino" => "female", "unissex" => "group" },
+  familias: { "floral" => "local_florist", "citrica" => "nutrition", "amadeirada" => "forest",
+    "oriental" => "local_fire_department", "fougere" => "grass", "chipre" => "terrain",
+    "gourmand" => "bakery_dining", "aromatica" => "eco", "aquatica" => "water_drop" },
+  momento: { "dia" => "light_mode", "noite" => "dark_mode", "ambos" => "routine" },
+  intensidade: { "baixa" => "signal_cellular_alt_1_bar", "media" => "signal_cellular_alt_2_bar",
+    "alta" => "signal_cellular_alt", "qualquer" => "all_inclusive" }
+} %>
+<section class="maison-quiz" data-controller="quiz" data-quiz-revisar-value="<%= params[:revisar] == "1" || @quiz.errors.any? %>">
+  <%= link_to "← Voltar à loja", root_path, class: "maison-quiz__link" %>
 
-  <div data-quiz-target="introducao" class="mt-5 rounded-3xl border border-[#E5E6E7] bg-[#F7F7F5] px-6 py-12 sm:px-12 sm:py-16 text-center">
-    <span class="material-symbols-outlined text-[#748A9C]" style="font-size: 40px" aria-hidden="true">water_drop</span>
-    <h1 class="font-serif text-4xl sm:text-5xl font-semibold text-[#485057] mt-4">Descubra seu perfume</h1>
-    <p class="mx-auto mt-4 max-w-sm text-[#485057]">Responda a quatro perguntas e encontre sugestões de fragrâncias da Maison para o seu perfil.</p>
-    <button hidden type="button" data-quiz-target="inicio" data-action="quiz#iniciar" class="mt-7 rounded-full bg-[#485057] px-7 py-3.5 font-semibold text-white hover:bg-[#617787] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#485057]">Começar o quiz <span aria-hidden="true">→</span></button>
+  <div data-quiz-target="introducao" class="maison-quiz__intro">
+    <div class="maison-quiz__intro-copy">
+      <p class="maison-quiz__eyebrow">Quiz olfativo Maison Parfum</p>
+      <h1>Descubra seu <em>perfume.</em></h1>
+      <p>Quatro perguntas para encontrar fragrâncias do nosso catálogo que combinam com você.</p>
+      <button hidden type="button" data-quiz-target="inicio" data-action="quiz#iniciar" class="maison-quiz__primary maison-quiz__start">
+        <span>Começar o quiz</span>
+        <span class="maison-quiz__start-arrow" aria-hidden="true">→</span>
+      </button>
+    </div>
   </div>
 
-  <%= form_with model: @quiz, url: quiz_path, method: :post, novalidate: true, class: "mt-5 rounded-3xl border border-[#E5E6E7] bg-white p-5 sm:p-9 shadow-sm", data: { quiz_target: "formulario", action: "submit->quiz#enviar" } do |form| %>
+  <%= form_with model: @quiz, url: quiz_path, method: :post, novalidate: true, class: "maison-quiz__panel", aria: { label: "Quiz olfativo Maison Parfum" }, data: { quiz_target: "formulario", action: "submit->quiz#enviar" } do |form| %>
     <% if @quiz.errors.any? %>
-      <div role="alert" class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
-        <p>Revise suas respostas antes de continuar:</p>
+      <div role="alert" class="maison-quiz__server-error">
+        <p>Revise suas respostas antes de continuar.</p>
         <ul class="list-disc pl-5"><% @quiz.errors.full_messages.each do |erro| %><li><%= erro %></li><% end %></ul>
       </div>
     <% end %>
-    <div hidden data-quiz-target="progresso" class="mb-7 rounded-2xl bg-[#F0F1F2] p-4 sm:p-5" aria-live="polite">
-      <p data-quiz-target="contador" class="text-sm font-semibold text-[#485057] mb-2"></p>
-      <progress data-quiz-target="barra" max="<%= PerfumeQuiz::PERGUNTAS.size %>" value="1" aria-label="Progresso do quiz" class="w-full h-2 accent-[#485057]"></progress>
+
+    <div hidden data-quiz-target="progresso" class="maison-quiz__progress">
+      <p data-quiz-target="contador" class="maison-quiz__eyebrow"></p>
+      <progress data-quiz-target="barra" max="<%= etapas.size %>" value="1" aria-label="Progresso do quiz"></progress>
+      <ol class="maison-quiz__steps" aria-label="Etapas do quiz">
+        <% etapas.each_value do |rotulo, icone| %>
+          <li data-quiz-target="resumo">
+            <span class="material-symbols-outlined" aria-hidden="true"><%= icone %></span>
+            <div>
+              <strong><%= rotulo %></strong>
+              <span data-quiz-resposta>A responder</span>
+            </div>
+          </li>
+        <% end %>
+      </ol>
     </div>
+
     <% PerfumeQuiz::PERGUNTAS.each do |campo, pergunta| %>
-      <fieldset data-quiz-target="etapa" data-campo="<%= campo %>" class="mb-8">
-        <legend tabindex="-1" class="font-serif text-2xl sm:text-3xl font-semibold text-[#485057]"><%= pergunta[:titulo] %></legend>
-        <p class="text-sm text-[#485057] mt-3 mb-5"><%= pergunta[:ajuda] %></p>
-        <div class="grid sm:grid-cols-2 gap-3">
+      <fieldset data-quiz-target="etapa" data-campo="<%= campo %>" class="maison-quiz__question" aria-describedby="quiz-ajuda-<%= campo %>">
+        <legend tabindex="-1"><%= pergunta[:titulo] %></legend>
+        <p id="quiz-ajuda-<%= campo %>" class="maison-quiz__help"><%= pergunta[:ajuda] %></p>
+        <% if campo == :familias %>
+          <p hidden data-quiz-target="selecao" class="maison-quiz__selection" role="status"></p>
+        <% end %>
+        <div class="maison-quiz__options <%= "maison-quiz__options--three-columns" if %i[categoria familias].include?(campo) %>">
           <% pergunta[:opcoes].each do |valor, rotulo| %>
-            <label class="group relative cursor-pointer">
+            <% titulo, detalhe = rotulo.split(" · ", 2) %>
+            <label class="maison-quiz__option">
+              <% dados = { action: "change->quiz#selecionar", quiz_rotulo: titulo } %>
               <% if campo == :familias %>
-                <%= check_box_tag "perfume_quiz[familias][]", valor, Array(@quiz.familias).include?(valor), id: "quiz_familia_#{valor}", class: "peer sr-only", data: { action: "change->quiz#limparErro" } %>
+                <%= check_box_tag "perfume_quiz[familias][]", valor, Array(@quiz.familias).include?(valor), id: "quiz_familia_#{valor}", class: "sr-only", data: dados %>
               <% else %>
-                <%= form.radio_button campo, valor, required: true, class: "peer sr-only", data: { action: "change->quiz#limparErro" } %>
+                <%= form.radio_button campo, valor, required: true, class: "sr-only", data: dados %>
               <% end %>
-              <span class="flex h-full items-center gap-3 rounded-xl border border-[#D9DADD] bg-[#F7F7F5] px-4 py-3.5 text-sm font-medium text-[#485057] hover:border-[#748A9C] peer-checked:border-[#485057] peer-checked:bg-[#485057] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#748A9C] peer-focus-visible:ring-offset-2">
-                <span aria-hidden="true" class="flex size-5 shrink-0 items-center justify-center border border-current <%= campo == :familias ? "rounded-sm" : "rounded-full" %>">
-                  <span class="text-xs invisible group-has-checked:visible">✓</span>
+              <span class="maison-quiz__card">
+                <span class="material-symbols-outlined maison-quiz__option-icon" aria-hidden="true"><%= icones_opcoes.fetch(campo).fetch(valor) %></span>
+                <span class="maison-quiz__option-text">
+                  <strong><%= titulo %></strong>
+                  <% if detalhe %><small><%= detalhe %></small><% end %>
                 </span>
-                <span><%= rotulo %></span>
+                <span aria-hidden="true" class="maison-quiz__indicator <%= "maison-quiz__indicator--multiple" if campo == :familias %>"></span>
               </span>
             </label>
           <% end %>
         </div>
       </fieldset>
     <% end %>
-    <p data-quiz-target="erro" role="alert" class="text-sm text-red-700 mb-4"></p>
-    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E6E7] pt-6">
-      <button hidden type="button" data-quiz-target="anterior" data-action="quiz#anterior" class="rounded-full border border-[#D9DADD] px-5 py-3 text-sm text-[#485057]"><span aria-hidden="true">←</span> Voltar</button>
-      <button hidden type="button" data-quiz-target="proximo" data-action="quiz#proximo" class="ml-auto rounded-full bg-[#485057] px-6 py-3 text-sm text-white">Continuar →</button>
-      <%= form.submit "Descobrir minhas sugestões", class: "ml-auto cursor-pointer rounded-full bg-[#485057] px-6 py-3 text-sm text-white", data: { quiz_target: "enviar", turbo_submits_with: "Buscando suas fragrâncias…" } %>
+
+    <p data-quiz-target="erro" role="alert" class="maison-quiz__error"></p>
+    <div class="maison-quiz__actions">
+      <button hidden type="button" data-quiz-target="anterior" data-action="quiz#anterior" class="maison-quiz__secondary"><span aria-hidden="true">←</span> Voltar</button>
+      <button hidden type="button" data-quiz-target="proximo" data-action="quiz#proximo" class="maison-quiz__primary">Continuar <span aria-hidden="true">→</span></button>
+      <%= form.submit "Descobrir minhas sugestões", class: "maison-quiz__primary", data: { quiz_target: "enviar", turbo_submits_with: "Buscando suas fragrâncias…" } %>
     </div>
   <% end %>
-  <p class="text-center text-xs text-[#748A9C] mt-5">As sugestões dependem do cadastro e do estoque atual. Sua experiência com o perfume pode variar.</p>
+  <p class="maison-quiz__footnote">As sugestões consideram as fragrâncias disponíveis no catálogo.</p>
 </section>

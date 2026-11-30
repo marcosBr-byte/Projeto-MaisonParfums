@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["introducao", "inicio", "formulario", "etapa", "progresso", "contador", "barra", "anterior", "proximo", "enviar", "erro"]
+  static targets = ["introducao", "inicio", "formulario", "etapa", "progresso", "contador", "barra", "anterior", "proximo", "enviar", "erro", "resumo", "selecao"]
 
   static values = { revisar: Boolean }
 
@@ -28,6 +28,7 @@ export default class extends Controller {
     this.proximoTarget.hidden = this.indice === this.etapaTargets.length - 1
     this.enviarTarget.hidden = !this.proximoTarget.hidden
     this.limparErro()
+    this.atualizarResumo()
     if (focar) this.etapaTargets[this.indice].querySelector("legend").focus()
   }
 
@@ -67,6 +68,31 @@ export default class extends Controller {
     this.indice = invalida
     this.mostrar(true)
     this.erroTarget.textContent = "Revise esta resposta antes de ver suas sugestões."
+  }
+
+  selecionar(event) {
+    this.limparErro()
+    const etapa = this.etapaTargets[this.indice]
+    if (etapa.dataset.campo === "familias" && etapa.querySelectorAll("input:checked").length > 3) {
+      event.target.checked = false
+      this.erroTarget.textContent = "Você já escolheu três famílias. Desmarque uma para trocar."
+    }
+    this.atualizarResumo()
+  }
+
+  atualizarResumo() {
+    this.resumoTargets.forEach((item, indice) => {
+      const etapa = this.etapaTargets[indice]
+      const rotulos = Array.from(etapa.querySelectorAll("input:checked"), input => input.dataset.quizRotulo)
+      item.querySelector("[data-quiz-resposta]").textContent = rotulos.join(", ") || "A responder"
+      if (indice === this.indice) item.setAttribute("aria-current", "step")
+      else item.removeAttribute("aria-current")
+
+      if (etapa.dataset.campo === "familias") {
+        this.selecaoTarget.hidden = false
+        this.selecaoTarget.textContent = `${rotulos.length} de 3 selecionadas`
+      }
+    })
   }
 
   limparErro() { this.erroTarget.textContent = "" }

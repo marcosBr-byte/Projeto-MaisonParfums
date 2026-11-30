@@ -12,12 +12,19 @@ function preparar() {
   quiz.revisarValue = false
   quiz.etapaTargets = ["categoria", "familias", "momento", "intensidade"].map(campo => ({
     dataset: { campo }, marcadas: 0, hidden: false,
-    querySelectorAll() { return Array(this.marcadas).fill({}) },
+    querySelectorAll() { return Array(this.marcadas).fill({ dataset: { quizRotulo: campo } }) },
     querySelector() { return { focus() {} } }
   }))
   for (const nome of ["introducao", "inicio", "formulario", "progresso", "contador", "barra", "anterior", "proximo", "enviar", "erro"]) {
     quiz[`${nome}Target`] = { hidden: true, textContent: "" }
   }
+  quiz.resumoTargets = quiz.etapaTargets.map(() => ({
+    resposta: { textContent: "" },
+    querySelector() { return this.resposta },
+    setAttribute() { this.atual = true },
+    removeAttribute() { this.atual = false }
+  }))
+  quiz.selecaoTarget = { hidden: true, textContent: "" }
   quiz.connect()
   quiz.iniciar()
   return quiz
@@ -61,4 +68,19 @@ test("impede envio incompleto e permite questionario valido", () => {
   bloqueado = false
   quiz.enviar({ preventDefault() { bloqueado = true } })
   assert.equal(bloqueado, false)
+})
+
+test("atualiza o resumo e impede que uma quarta família fique marcada", () => {
+  const quiz = preparar()
+  quiz.etapaTargets[0].marcadas = 1
+  quiz.selecionar({})
+  assert.equal(quiz.resumoTargets[0].resposta.textContent, "categoria")
+  quiz.proximo()
+  assert.equal(quiz.resumoTargets[1].atual, true)
+
+  const familias = quiz.etapaTargets[1]
+  familias.marcadas = 4
+  quiz.selecionar({ target: { set checked(valor) { if (!valor) familias.marcadas -= 1 } } })
+  assert.equal(quiz.selecaoTarget.textContent, "3 de 3 selecionadas")
+  assert.match(quiz.erroTarget.textContent, /três/)
 })
