@@ -1,19 +1,13 @@
 <div class="min-h-screen bg-[#F7F7F5]">
-  <div class="max-w-7xl mx-auto px-6 py-12">
-
-    <div class="text-center mb-8">
-      <p class="text-xs uppercase tracking-[0.3em] text-[#748A9C]">Maison Parfum</p>
-      <h1 class="font-serif text-4xl md:text-5xl text-[#343A40] mt-3">Todos os Produtos</h1>
-
-      <p class="text-[#748A9C] mt-4">Encontre sua próxima fragrância.</p>
-    </div>
-    <div class="mx-auto mb-8 max-w-xl">
+  <div class="max-w-7xl mx-auto px-6 pt-5 pb-10">
+    <h1 class="catalog-title">Todos os Produtos</h1>
+    <div class="catalog-toolbar">
       <%= render "shared/perfume_search", identificador: "busca-catalogo", classes: "w-full" %>
+      <nav class="catalog-filters justify-center" aria-label="Visualização do catálogo">
+        <%= link_to "A–Z", produtos_todos_path, class: class_names("catalog-filter", "catalog-filter--active": !@agrupar_por_categoria), aria: { current: ("page" unless @agrupar_por_categoria) } %>
+        <%= link_to "Por categoria", produtos_todos_path(visualizacao: "categorias"), class: class_names("catalog-filter", "catalog-filter--active": @agrupar_por_categoria), aria: { current: ("page" if @agrupar_por_categoria) } %>
+      </nav>
     </div>
-    <nav class="catalog-filters mb-8 justify-center" aria-label="Visualização do catálogo">
-      <%= link_to "A–Z", produtos_todos_path, class: class_names("catalog-filter", "catalog-filter--active": !@agrupar_por_categoria), aria: { current: ("page" unless @agrupar_por_categoria) } %>
-      <%= link_to "Por categoria", produtos_todos_path(visualizacao: "categorias"), class: class_names("catalog-filter", "catalog-filter--active": @agrupar_por_categoria), aria: { current: ("page" if @agrupar_por_categoria) } %>
-    </nav>
     <% if @agrupar_por_categoria %>
       <% por_categoria = @produtos.group_by(&:categoria) %>
       <% { "masculino" => "Decantes Masculinos", "feminino" => "Decantes Femininos", "unissex" => "Decantes Unissex",
