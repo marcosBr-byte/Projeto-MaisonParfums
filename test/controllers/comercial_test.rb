@@ -90,7 +90,7 @@ class ComercialTest < ActionDispatch::IntegrationTest
   test "precos promocionais volume borrifadas e editor aparecem nas paginas" do
     get produto_path(@produto)
     assert_response :success
-    assert_select '[data-variante-target="preco"]', text: /80,00/
+    assert_select '[data-variante-target="preco"]', text: /3x de R\$ 26,67 sem juros/
     assert_select '[data-variante-target="porMl"]', text: /8,00\/ml/
     assert_select '[data-variante-target="borrifadas"]', text: /160 borrifadas/
     assert_select "strong", text: "Descrição formatada"
