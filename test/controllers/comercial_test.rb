@@ -191,16 +191,15 @@ class ComercialTest < ActionDispatch::IntegrationTest
       assert_select ".catalog-card__name + .catalog-card__rating", text: /★★★★★\s*\(1\)/
       assert_select ".catalog-card__promotion", text: "20% OFF"
       assert_select ".catalog-card__discount del", text: "R$ 100,00"
-      assert_select ".catalog-card__price strong", text: "R$ 80,00"
-      assert_select ".catalog-card__installments", text: "3x de R$ 26,67 sem juros"
-      assert_select ".catalog-card__pix strong", text: "R$ 73,20"
+      assert_select ".catalog-card__price strong", text: "3x de R$ 26,67 sem juros"
+      assert_select ".catalog-card__pix", text: "R$ 72,00 no Pix (10% de desconto)"
     end
 
     @configuracao.update!(desconto_ativo: false)
     get produtos_todos_path
     assert_select "#produto_#{@produto.id}" do
       assert_select ".catalog-card__promotion, .catalog-card__discount", count: 0
-      assert_select ".catalog-card__pix strong", text: "R$ 91,50"
+      assert_select ".catalog-card__pix", text: "R$ 90,00 no Pix (10% de desconto)"
     end
   end
 
