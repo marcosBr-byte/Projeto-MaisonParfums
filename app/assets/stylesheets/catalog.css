@@ -24,7 +24,7 @@
 .catalog-card__price>span { font-size:11px; color:#7b8389; }
 .catalog-card__price strong { font-size:18px; line-height:1.25; font-weight:600; color:#343a40; }
 .catalog-card__discount { margin:0 0 6px; font-size:11px; color:#7b8389; }
-.catalog-card__pix { margin:3px 0 0; line-height:1.35; color:#21734d; font-size:12px; }
+.catalog-card__installments { margin:3px 0 0; line-height:1.35; font-size:12px; }
 .catalog-card__action { display:flex; justify-content:space-between; align-items:center; margin-top:6px; padding:8px 10px; background:#485057; border-radius:9px; color:white; font-size:12px; font-weight:500; transition:background .2s; }
 .catalog-card:hover .catalog-card__action { background:#617787; }
 .catalog-title { margin:0 0 12px; color:#343a40; font-size:clamp(25px, 3vw, 36px); line-height:1.2; text-align:center; }

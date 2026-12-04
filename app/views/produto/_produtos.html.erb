@@ -39,9 +39,9 @@
         <% if percentual.positive? %>
           <p class="catalog-card__discount"><del><%= moeda_loja(produto.preco) %></del></p>
         <% end %>
-        <p class="catalog-card__price"><% if variantes.size > 1 %><span>A partir de</span><% end %><strong><%= rotulo_preco_catalogo(preco) %></strong></p>
-        <% if exibir_oferta_mercado_pago? %>
-          <p class="catalog-card__pix"><%= rotulo_pix(preco) %></p>
+        <p class="catalog-card__price"><% if variantes.size > 1 %><span>A partir de</span><% end %><strong><%= moeda_loja(preco) %></strong></p>
+        <% if (parcelamento = rotulo_parcelamento_catalogo(preco)) %>
+          <p class="catalog-card__installments"><%= parcelamento %></p>
         <% end %>
       <% end %>
       <span class="catalog-card__action"><%= disponivel ? "Comprar" : "Ver produto" %> <span aria-hidden="true">↗</span></span>

@@ -38,7 +38,7 @@ Os produtos são reservados ao finalizar o pedido, seguindo a baixa de estoque e
 
 ### Oferta de Pix e cartão
 
-Após homologar os dois meios, use `MERCADO_PAGO_OFERTA_ATIVA=true`. O cliente escolhe o meio antes de abrir o Mercado Pago. O Pix dá 10% de desconto sobre os produtos após as promoções vigentes, com frete integral. No cartão, o Checkout Pro recebe o total integral e a solicitação de até três parcelas sem juros. Se o cliente voltar ao pedido, a mesma escolha e o mesmo valor são reutilizados.
+Após homologar os dois meios, use `MERCADO_PAGO_OFERTA_ATIVA=true`. O cliente escolhe o meio antes de abrir o Mercado Pago. O total do pedido é o mesmo no Pix e no cartão. Para cartão, o Checkout Pro também recebe a solicitação de até três parcelas sem juros. Se o cliente voltar ao pedido, a mesma escolha e o mesmo valor são reutilizados.
 
 Confirme que a credencial lista o Pix como ativo e que o vendedor oferece três parcelas sem juros. Informe em `MERCADO_PAGO_MINIMO_3X` o menor valor da compra que a conta aceita em três parcelas, em reais com ponto decimal. A loja usa esse mínimo para exibir o valor parcelado nos produtos. [Configuração da API de Orders](https://www.mercadopago.com.br/developers/pt/reference/online-payments/checkout-pro/create-order/post)
 

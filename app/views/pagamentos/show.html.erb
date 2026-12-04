@@ -25,10 +25,10 @@
       <% elsif configuracao_loja.oferta_mercado_pago_ativa? && !@pedido.cobranca_online? && @pedido.pagamento_url.blank? && @pedido.valor_total.positive? %>
         <p>Escolha como pagar no ambiente seguro do Mercado Pago.</p>
         <div class="flex flex-wrap gap-3">
-          <%= button_to "Pagar #{moeda_loja(@pedido.total_pix)} no Pix", pagar_pedido_path(@pedido), params: { meio: "pix" }, class: "rounded-lg bg-[#485057] px-6 py-3 text-white", form: { data: { turbo: false } } %>
+          <%= button_to "Pagar #{moeda_loja(@pedido.valor_total)} no Pix", pagar_pedido_path(@pedido), params: { meio: "pix" }, class: "rounded-lg bg-[#485057] px-6 py-3 text-white", form: { data: { turbo: false } } %>
           <%= button_to "Pagar #{moeda_loja(@pedido.valor_total)} no cartão", pagar_pedido_path(@pedido), params: { meio: "cartao" }, class: "rounded-lg border border-[#485057] px-6 py-3", form: { data: { turbo: false } } %>
         </div>
-        <p class="text-sm">O Pix dá 10% de desconto nos produtos. O frete é cobrado pelo valor informado acima.</p>
+        <p class="text-sm">O total é o mesmo no Pix e no cartão. No cartão, parcele em até 3x sem juros conforme as condições do Mercado Pago.</p>
       <% else %>
         <p>Escolha Pix ou cartão no ambiente seguro do Mercado Pago. A confirmação aparece aqui após o processamento.</p>
         <%= button_to "Pagar com Pix ou cartão", pagar_pedido_path(@pedido), class: "rounded-lg bg-[#485057] px-6 py-3 text-white", form: { data: { turbo: false } } %>

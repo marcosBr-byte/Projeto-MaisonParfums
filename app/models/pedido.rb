@@ -26,11 +26,6 @@ class Pedido < ApplicationRecord
     pagamento_oferta ? BigDecimal(pagamento_oferta.fetch("total")) : valor_total
   end
 
-  def total_pix
-    subtotal_produtos = [ valor_total - valor_frete, 0 ].max
-    MercadoPagoCheckout.preco_pix(subtotal_produtos) + valor_frete
-  end
-
   def confirmar_pagamento_manual!
     with_lock do
       unless pendente? && !cobranca_online? && pagamento_id.blank? && !estoque_devolvido_em

@@ -90,7 +90,8 @@ class ComercialTest < ActionDispatch::IntegrationTest
   test "precos promocionais volume borrifadas e editor aparecem nas paginas" do
     get produto_path(@produto)
     assert_response :success
-    assert_select '[data-variante-target="preco"]', text: /3x de R\$ 26,67 sem juros/
+    assert_select '[data-variante-target="preco"]', text: /80,00/
+    assert_select '[data-variante-target="parcela"]', text: "3x de R$ 26,67 sem juros"
     assert_select '[data-variante-target="porMl"]', text: /8,00\/ml/
     assert_select '[data-variante-target="borrifadas"]', text: /160 borrifadas/
     assert_select "strong", text: "Descrição formatada"
@@ -191,15 +192,16 @@ class ComercialTest < ActionDispatch::IntegrationTest
       assert_select ".catalog-card__name + .catalog-card__rating", text: /★★★★★\s*\(1\)/
       assert_select ".catalog-card__promotion", text: "20% OFF"
       assert_select ".catalog-card__discount del", text: "R$ 100,00"
-      assert_select ".catalog-card__price strong", text: "3x de R$ 26,67 sem juros"
-      assert_select ".catalog-card__pix", text: "R$ 72,00 no Pix (10% de desconto)"
+      assert_select ".catalog-card__price strong", text: "R$ 80,00"
+      assert_select ".catalog-card__installments", text: "3x de R$ 26,67 sem juros"
     end
 
     @configuracao.update!(desconto_ativo: false)
     get produtos_todos_path
     assert_select "#produto_#{@produto.id}" do
       assert_select ".catalog-card__promotion, .catalog-card__discount", count: 0
-      assert_select ".catalog-card__pix", text: "R$ 90,00 no Pix (10% de desconto)"
+      assert_select ".catalog-card__price strong", text: "R$ 100,00"
+      assert_select ".catalog-card__installments", text: "3x de R$ 33,33 sem juros"
     end
   end
 

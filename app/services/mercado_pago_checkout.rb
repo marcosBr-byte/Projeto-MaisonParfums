@@ -6,11 +6,6 @@ class MercadoPagoCheckout
   class Erro < StandardError; end
   ORDER_ID = /\AORD(?:TST)?[A-Z0-9]{1,64}\z/
   PARCELAS = 3
-  FATOR_PIX = BigDecimal("0.90")
-
-  def self.preco_pix(preco)
-    (preco * FATOR_PIX).round(2)
-  end
 
   def initialize(configuracao = Configuracao.atual, http: Net::HTTP)
     @configuracao = configuracao
@@ -173,7 +168,7 @@ class MercadoPagoCheckout
       return unless @configuracao.oferta_mercado_pago_ativa?
       raise Erro, "Escolha Pix ou cartão para continuar." unless meio.in?(%w[pix cartao])
 
-      total = meio == "pix" ? pedido.total_pix : pedido.valor_total
+      total = pedido.valor_total
       raise Erro, "O pedido precisa ter um valor positivo." unless total.positive?
       pedido.update!(pagamento_oferta: {
         meio: meio,

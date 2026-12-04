@@ -176,7 +176,7 @@ class MercadoPagoCheckoutTest < ActiveSupport::TestCase
     assert @pedido.pago?
   end
 
-  test "cobra pix com desconto apenas nos produtos, reaproveita a escolha e concilia o total uma vez" do
+  test "cobra pix pelo total integral, reaproveita a escolha e valida o meio" do
     ativar_oferta
     @pedido.update!(valor_frete: 20, desconto_valor: 5)
     @http.codigo = "500"
@@ -186,17 +186,31 @@ class MercadoPagoCheckoutTest < ActiveSupport::TestCase
     @http.codigo = "200"
     @servico.criar(@pedido)
     requisicao = JSON.parse(@http.requisicao.body)
-    assert_equal "110.00", requisicao.fetch("total_amount")
+    assert_equal "120.00", requisicao.fetch("total_amount")
     assert_equal %w[account_money credit_card ticket], requisicao.dig("config", "payment_method", "not_allowed_types")
     assert_equal [ "outra_transferencia" ], requisicao.dig("config", "payment_method", "not_allowed_ids")
 
-    @http.corpo = pagamento.merge("total_amount" => "110.00", "total_paid_amount" => "110.00")
+    @http.corpo = pagamento.merge("total_amount" => "120.00", "total_paid_amount" => "120.00")
     transacao = @http.corpo.dig("transactions", "payments", 0)
-    transacao["paid_amount"] = "110.00"
+    transacao["paid_amount"] = "120.00"
     transacao["payment_method"] = { "id" => "visa", "type" => "credit_card" }
     assert_raises(MercadoPagoCheckout::Erro) { @servico.atualizar(@pedido.pagamento_order_id) }
     assert @pedido.reload.pendente?
     transacao["payment_method"] = { "id" => "pix" }
+    2.times { @servico.atualizar(@pedido.pagamento_order_id) }
+    assert @pedido.reload.pago?
+    assert_equal 120, @pedido.valor_total
+    assert_equal 5, @pedido.desconto_valor
+  end
+
+  test "confirma um pix com desconto iniciado antes da mudança de preço" do
+    @pedido.update!(valor_frete: 20, desconto_valor: 5,
+      pagamento_oferta: { meio: "pix", teste: true, total: "110.00", restricoes: {} })
+    @servico.criar(@pedido)
+    assert_equal "110.00", JSON.parse(@http.requisicao.body).fetch("total_amount")
+
+    @http.corpo = pagamento.merge("total_amount" => "110.00", "total_paid_amount" => "110.00")
+    @http.corpo.dig("transactions", "payments", 0)["paid_amount"] = "110.00"
     2.times { @servico.atualizar(@pedido.pagamento_order_id) }
     assert @pedido.reload.pago?
     assert_equal 110, @pedido.valor_total
