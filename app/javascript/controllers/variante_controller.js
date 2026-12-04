@@ -1,13 +1,13 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["preco", "selecionada", "original", "porMl", "borrifadas", "parcela", "quantidade"]
+  static targets = ["preco", "selecionada", "original", "porMl", "borrifadas", "pix", "quantidade"]
 
   atualizar(event) {
     const el = event.target
     const origem = el.tagName === "SELECT" ? el.selectedOptions[0] : el
     if (!origem) return
-    for (const [alvo, atributo] of [["preco", "precoFormatado"], ["original", "precoOriginal"], ["porMl", "porMl"], ["borrifadas", "borrifadas"], ["parcela", "parcela"]]) {
+    for (const [alvo, atributo] of [["preco", "precoFormatado"], ["original", "precoOriginal"], ["porMl", "porMl"], ["borrifadas", "borrifadas"], ["pix", "pix"]]) {
       const existe = `has${alvo[0].toUpperCase()}${alvo.slice(1)}Target`
       if (this[existe] && origem.dataset[atributo]) this[`${alvo}Target`].textContent = origem.dataset[atributo]
     }

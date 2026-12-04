@@ -39,11 +39,9 @@
         <% if percentual.positive? %>
           <p class="catalog-card__discount"><del><%= moeda_loja(produto.preco) %></del></p>
         <% end %>
-        <p class="catalog-card__price"><% if variantes.size > 1 %><span>A partir de</span><% end %><strong><%= moeda_loja(preco) %></strong></p>
-        <%# A prévia local simula as condições solicitadas até o checkout aplicar os mesmos valores. %>
-        <% if Rails.env.local? %>
-          <p class="catalog-card__installments">3x de <%= moeda_loja(preco / 3) %> sem juros</p>
-          <p class="catalog-card__pix"><strong><%= moeda_loja((preco * BigDecimal("0.915")).round(2)) %></strong> no Pix</p>
+        <p class="catalog-card__price"><% if variantes.size > 1 %><span>A partir de</span><% end %><strong><%= rotulo_preco_catalogo(preco) %></strong></p>
+        <% if exibir_oferta_mercado_pago? %>
+          <p class="catalog-card__pix"><%= rotulo_pix(preco) %></p>
         <% end %>
       <% end %>
       <span class="catalog-card__action"><%= disponivel ? "Comprar" : "Ver produto" %> <span aria-hidden="true">↗</span></span>

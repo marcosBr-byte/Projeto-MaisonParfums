@@ -19,7 +19,16 @@ class Pedido < ApplicationRecord
   class OperacaoInvalida < StandardError; end
 
   def cobranca_online?
-    pagamento_order_id.present? || pagamento_preferencia.present?
+    pagamento_order_id.present? || pagamento_preferencia.present? || pagamento_oferta.present?
+  end
+
+  def total_mercado_pago
+    pagamento_oferta ? BigDecimal(pagamento_oferta.fetch("total")) : valor_total
+  end
+
+  def total_pix
+    subtotal_produtos = [ valor_total - valor_frete, 0 ].max
+    MercadoPagoCheckout.preco_pix(subtotal_produtos) + valor_frete
   end
 
   def confirmar_pagamento_manual!

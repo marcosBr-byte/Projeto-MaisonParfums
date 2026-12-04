@@ -6,7 +6,7 @@ class PagamentosController < ApplicationController
   end
 
   def create
-    url = MercadoPagoCheckout.new.criar(@pedido)
+    url = MercadoPagoCheckout.new.criar(@pedido, meio: params[:meio])
     uri = URI.parse(url)
     if uri.host == "sandbox.mercadopago.com.br"
       redirect_to "https://sandbox.mercadopago.com.br#{uri.request_uri}", allow_other_host: true, status: :see_other

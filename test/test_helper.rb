@@ -3,6 +3,8 @@ ENV["RAILS_ENV"] ||= "test"
 %w[ACCESS_TOKEN WEBHOOK_SECRET SITE_URL ATIVO TESTE].each do |chave|
   ENV["MERCADO_PAGO_#{chave}"] = ""
 end
+ENV["MERCADO_PAGO_OFERTA_ATIVA"] = "false"
+ENV["MERCADO_PAGO_MINIMO_3X"] = ""
 # Credenciais fictícias habilitam somente as rotas; os testes usam OmniAuth simulado.
 ENV["GOOGLE_CLIENT_ID"] = "google-client-test"
 ENV["GOOGLE_CLIENT_SECRET"] = "google-secret-test"

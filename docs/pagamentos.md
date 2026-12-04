@@ -34,7 +34,13 @@ O cliente finaliza o pedido e acessa o botão **Pagar com Pix ou cartão**. A co
 
 O retorno do navegador não confirma pagamentos. O servidor valida a assinatura da notificação, consulta a API e confere moeda, valor, referência e ambiente antes de marcar como pago. Notificações repetidas não duplicam pedidos ou baixas de estoque. Pagamentos em ambiente de teste não entram no faturamento nem nos mais vendidos.
 
-Os produtos são reservados ao finalizar o pedido, seguindo a baixa de estoque existente. Reembolsos e conciliação de contestações precisam de acompanhamento do administrador no Mercado Pago. A política de reservas está descrita abaixo. Parcelamento e juros seguem as condições configuradas na conta Mercado Pago. Não há desconto adicional automático de Pix.
+Os produtos são reservados ao finalizar o pedido, seguindo a baixa de estoque existente. Reembolsos e conciliação de contestações precisam de acompanhamento do administrador no Mercado Pago. A política de reservas está descrita abaixo.
+
+### Oferta de Pix e cartão
+
+Após homologar os dois meios, use `MERCADO_PAGO_OFERTA_ATIVA=true`. O cliente escolhe o meio antes de abrir o Mercado Pago. O Pix dá 10% de desconto sobre os produtos após as promoções vigentes, com frete integral. No cartão, o Checkout Pro recebe o total integral e a solicitação de até três parcelas sem juros. Se o cliente voltar ao pedido, a mesma escolha e o mesmo valor são reutilizados.
+
+Confirme que a credencial lista o Pix como ativo e que o vendedor oferece três parcelas sem juros. Informe em `MERCADO_PAGO_MINIMO_3X` o menor valor da compra que a conta aceita em três parcelas, em reais com ponto decimal. A loja usa esse mínimo para exibir o valor parcelado nos produtos. [Configuração da API de Orders](https://www.mercadopago.com.br/developers/pt/reference/online-payments/checkout-pro/create-order/post)
 
 As verificações automatizadas usam respostas simuladas do provedor e não fazem cobranças. A homologação com a conta da loja depende do administrador e de um endereço HTTPS acessível para as notificações.
 

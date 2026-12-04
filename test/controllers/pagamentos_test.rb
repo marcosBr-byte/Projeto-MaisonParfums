@@ -88,6 +88,22 @@ class PagamentosTest < ActionDispatch::IntegrationTest
     assert_redirected_to "https://sandbox.mercadopago.com.br/checkout/v1/redirect?pref_id=123"
   end
 
+  test "exibe o desconto no pix sem alterar o frete e oferece o total integral no cartao" do
+    anterior = ENV["MERCADO_PAGO_OFERTA_ATIVA"]
+    ENV["MERCADO_PAGO_OFERTA_ATIVA"] = "true"
+    @pedido.update!(valor_frete: 20)
+    get pagamento_pedido_path(@pedido)
+    assert_response :success
+    assert_select 'form input[name="meio"][value="pix"]'
+    assert_select 'form input[name="meio"][value="cartao"]'
+    assert_select "button", text: "Pagar R$ 92,00 no Pix"
+    assert_select "button", text: "Pagar R$ 100,00 no cartão"
+    assert_equal 100, @pedido.reload.valor_total
+    assert_nil @pedido.pagamento_oferta
+  ensure
+    ENV["MERCADO_PAGO_OFERTA_ATIVA"] = anterior
+  end
+
   test "falha permite tentar pagar novamente pelo mesmo pedido" do
     @config.update!(pagamento_ativo: false)
     assert_no_difference "Pedido.count" do

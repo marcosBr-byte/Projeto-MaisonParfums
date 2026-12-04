@@ -1,4 +1,27 @@
 module ProdutoHelper
+  def rotulo_parcelamento(preco)
+    parcelas = MercadoPagoCheckout::PARCELAS
+    "#{parcelas}x de #{moeda_loja(preco / parcelas)} sem juros"
+  end
+
+  def rotulo_pix(preco)
+    "#{moeda_loja(MercadoPagoCheckout.preco_pix(preco))} no Pix (10% de desconto)"
+  end
+
+  def exibir_oferta_mercado_pago?
+    Rails.env.local? || configuracao_loja.oferta_mercado_pago_ativa?
+  end
+
+  def rotulo_preco_catalogo(preco)
+    minimo = configuracao_loja.minimo_mercado_pago_3x
+    parcela_disponivel = if configuracao_loja.oferta_mercado_pago_ativa?
+      minimo && preco >= minimo
+    else
+      Rails.env.local?
+    end
+    parcela_disponivel ? rotulo_parcelamento(preco) : moeda_loja(preco)
+  end
+
   def caminho_categoria_produto(produto)
     rotas = {
       "masculino" => :decants_masculinos_path,

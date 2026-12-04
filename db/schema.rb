@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_19_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -219,6 +219,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_19_120000) do
     t.datetime "entregue_em"
     t.boolean "pagamento_requer_atencao", default: false, null: false
     t.string "pagamento_order_id"
+    t.jsonb "pagamento_oferta"
     t.index ["pagamento_id"], name: "index_pedidos_on_pagamento_id", unique: true
     t.index ["pagamento_order_id"], name: "index_pedidos_on_pagamento_order_id", unique: true
     t.index ["pagamento_referencia"], name: "index_pedidos_on_pagamento_referencia", unique: true

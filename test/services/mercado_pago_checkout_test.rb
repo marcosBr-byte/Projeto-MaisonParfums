@@ -5,7 +5,7 @@ class MercadoPagoCheckoutTest < ActiveSupport::TestCase
 
   class Transporte
     attr_reader :requisicao
-    attr_accessor :corpo, :codigo
+    attr_accessor :corpo, :codigo, :metodos
     def initialize(corpo)
       @corpo, @codigo = corpo, "200"
     end
@@ -14,6 +14,8 @@ class MercadoPagoCheckoutTest < ActiveSupport::TestCase
     end
     def request(req)
       @requisicao = req
+      return Struct.new(:code, :body).new("200", JSON.generate(metodos)) if req.path == "/v1/payment_methods"
+
       Struct.new(:code, :body).new(codigo, JSON.generate(corpo))
     end
   end
@@ -174,7 +176,75 @@ class MercadoPagoCheckoutTest < ActiveSupport::TestCase
     assert @pedido.pago?
   end
 
+  test "cobra pix com desconto apenas nos produtos, reaproveita a escolha e concilia o total uma vez" do
+    ativar_oferta
+    @pedido.update!(valor_frete: 20, desconto_valor: 5)
+    @http.codigo = "500"
+    assert_raises(MercadoPagoCheckout::Erro) { @servico.criar(@pedido, meio: "pix") }
+    assert_equal "pix", @pedido.reload.pagamento_oferta.fetch("meio")
+    assert_raises(MercadoPagoCheckout::Erro) { @servico.criar(@pedido, meio: "cartao") }
+    @http.codigo = "200"
+    @servico.criar(@pedido)
+    requisicao = JSON.parse(@http.requisicao.body)
+    assert_equal "110.00", requisicao.fetch("total_amount")
+    assert_equal %w[account_money credit_card ticket], requisicao.dig("config", "payment_method", "not_allowed_types")
+    assert_equal [ "outra_transferencia" ], requisicao.dig("config", "payment_method", "not_allowed_ids")
+
+    @http.corpo = pagamento.merge("total_amount" => "110.00", "total_paid_amount" => "110.00")
+    transacao = @http.corpo.dig("transactions", "payments", 0)
+    transacao["paid_amount"] = "110.00"
+    transacao["payment_method"] = { "id" => "visa", "type" => "credit_card" }
+    assert_raises(MercadoPagoCheckout::Erro) { @servico.atualizar(@pedido.pagamento_order_id) }
+    assert @pedido.reload.pendente?
+    transacao["payment_method"] = { "id" => "pix" }
+    2.times { @servico.atualizar(@pedido.pagamento_order_id) }
+    assert @pedido.reload.pago?
+    assert_equal 110, @pedido.valor_total
+    assert_equal 15, @pedido.desconto_valor
+  end
+
+  test "solicita tres parcelas sem juros no cartao com o total integral" do
+    ativar_oferta
+    assert_raises(MercadoPagoCheckout::Erro) { @servico.criar(@pedido) }
+    @servico.criar(@pedido, meio: "cartao")
+    requisicao = JSON.parse(@http.requisicao.body)
+    assert_equal "120.00", requisicao.fetch("total_amount")
+    assert_equal 3, requisicao.dig("config", "payment_method", "max_installments")
+    assert_equal [ 2, 3 ], requisicao.dig("config", "payment_method", "installments", "interest_free", "values")
+    assert_includes requisicao.dig("config", "payment_method", "not_allowed_types"), "bank_transfer"
+
+    @http.corpo = pagamento
+    meio = { "id" => "visa", "type" => "credit_card", "installments" => 4 }
+    @http.corpo.dig("transactions", "payments", 0)["payment_method"] = meio
+    assert_raises(MercadoPagoCheckout::Erro) { @servico.atualizar(@pedido.pagamento_order_id) }
+    meio["installments"] = 3
+    @servico.atualizar(@pedido.pagamento_order_id)
+    assert @pedido.reload.pago?
+    assert_equal 120, @pedido.valor_total
+  end
+
+  test "nao abre order com desconto se o pix estiver indisponivel" do
+    ativar_oferta
+    @http.metodos.reject! { |metodo| metodo["id"] == "pix" }
+    assert_raises(MercadoPagoCheckout::Erro) { @servico.criar(@pedido, meio: "pix") }
+    assert_equal "/v1/payment_methods", @http.requisicao.path
+    assert_nil @pedido.reload.pagamento_oferta
+    assert_nil @pedido.pagamento_order_id
+    assert_equal 120, @pedido.valor_total
+  end
+
   private
+
+  def ativar_oferta
+    @config.define_singleton_method(:oferta_mercado_pago_ativa?) { true }
+    @http.metodos = [
+      { "id" => "pix", "payment_type_id" => "bank_transfer", "status" => "active" },
+      { "id" => "outra_transferencia", "payment_type_id" => "bank_transfer", "status" => "active" },
+      { "id" => "visa", "payment_type_id" => "credit_card", "status" => "active" },
+      { "id" => "carteira", "payment_type_id" => "digital_wallet", "status" => "active" },
+      { "id" => "boleto", "payment_type_id" => "ticket", "status" => "active" }
+    ]
+  end
 
   def pagamento
     { "id" => @pedido.pagamento_order_id, "external_reference" => @pedido.pagamento_referencia,

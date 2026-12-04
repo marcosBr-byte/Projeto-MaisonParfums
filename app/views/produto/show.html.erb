@@ -52,8 +52,14 @@
           <% if configuracao_loja.percentual_vigente.positive? %>
             <p class="product-original-price">De <del data-variante-target="original"><%= inicial ? moeda_loja(inicial.preco) : "—" %></del></p>
           <% end %>
-          <p class="product-price" data-variante-target="preco"><%= inicial ? moeda_loja(preco_loja(inicial)) : "Indisponível" %></p>
-          <p class="product-caption" data-variante-target="parcela"><%= inicial ? "Parcelamento conforme condições no pagamento" : "" %></p>
+          <% exibir_oferta = exibir_oferta_mercado_pago? %>
+          <% preco_inicial = preco_loja(inicial) if inicial %>
+          <p class="product-price" data-variante-target="preco"><%= preco_inicial ? rotulo_preco_catalogo(preco_inicial) : "Indisponível" %></p>
+          <% if exibir_oferta %>
+            <p class="product-price-pix" data-variante-target="pix"><%= rotulo_pix(preco_inicial) if preco_inicial %></p>
+          <% elsif inicial %>
+            <p class="product-caption">Parcelamento conforme condições no pagamento</p>
+          <% end %>
         </div>
         <div class="product-payment-methods">
           <p><i class="fa-brands fa-pix" aria-hidden="true"></i><span>Pix</span><span class="material-symbols-outlined" aria-hidden="true">credit_card</span><span>Cartão de crédito</span></p>
@@ -64,8 +70,9 @@
             <legend>Escolha o tamanho</legend>
             <div>
               <% variantes.each do |variante| %>
+                <% preco = preco_loja(variante) %>
                 <label>
-                  <%= radio_button_tag "variante_id", variante.id, variante == inicial, disabled: !variante.disponivel?, data: { quantidade_maxima: variante.quantidade_maxima, preco_formatado: moeda_loja(preco_loja(variante)), preco_original: moeda_loja(variante.preco), por_ml: rotulo_por_ml(variante), borrifadas: (@produto.hidratante? ? nil : rotulo_borrifadas(variante)), parcela: "Parcelamento conforme condições no pagamento", action: "change->variante#atualizar" } %>
+                  <%= radio_button_tag "variante_id", variante.id, variante == inicial, disabled: !variante.disponivel?, data: { quantidade_maxima: variante.quantidade_maxima, preco_formatado: rotulo_preco_catalogo(preco), preco_original: moeda_loja(variante.preco), por_ml: rotulo_por_ml(variante), borrifadas: (@produto.hidratante? ? nil : rotulo_borrifadas(variante)), pix: (rotulo_pix(preco) if exibir_oferta), action: "change->variante#atualizar" } %>
                   <span><%= rotulo_tamanho_variante(variante) %><%= " · esgotado" unless variante.disponivel? %></span>
                 </label>
               <% end %>

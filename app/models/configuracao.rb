@@ -32,6 +32,15 @@ class Configuracao < ApplicationRecord
     pagamento_ativo? && pagamento_token.present? && pagamento_webhook_secret.present? && url_pagamento_valida? && frete_pago_valor.present?
   end
 
+  def oferta_mercado_pago_ativa?
+    ENV["MERCADO_PAGO_OFERTA_ATIVA"] == "true" && pagamento_configurado?
+  end
+
+  def minimo_mercado_pago_3x
+    minimo = BigDecimal(ENV["MERCADO_PAGO_MINIMO_3X"].to_s, exception: false)
+    minimo if minimo&.finite? && minimo.positive?
+  end
+
   def url_pagamento_valida?
     uri = URI.parse(pagamento_site_url.to_s)
     uri.is_a?(URI::HTTPS) && uri.host.present? && uri.userinfo.nil? && uri.query.nil? && uri.fragment.nil? && [ "", "/" ].include?(uri.path)
